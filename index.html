@@ -36,8 +36,9 @@
     transition:transform .12s ease, box-shadow .12s ease;
   }
   a.card:active{transform:scale(.975);box-shadow:0 4px 12px rgba(42,33,64,.16)}
-  .morning{background:linear-gradient(135deg,#FFE3A8 0%,#FFC65C 100%)}
-  .afternoon{background:linear-gradient(135deg,#3B2E6B 0%,#150F33 100%);color:#F4EEFF}
+  a.card.morning{background:linear-gradient(135deg,#FFE3A8 0%,#FFC65C 100%);color:var(--ink)}
+  a.card.afternoon{background:linear-gradient(135deg,#3B2E6B 0%,#150F33 100%);color:#F4EEFF}
+  a.card.afternoon .desc{opacity:.85}
   .emoji{font-size:44px;line-height:1;display:block;margin-bottom:10px}
   .title{font-size:clamp(20px,4.6vw,24px);font-weight:800;letter-spacing:-.01em}
   .desc{margin-top:6px;font-size:clamp(14px,3.3vw,16px);opacity:.78}
