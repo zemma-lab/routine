@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="규원 루틴">
+<title>규원이 루틴 놀이터</title>
+<style>
+  :root{
+    --cream:#FFF7EE;
+    --paper:#FFFFFF;
+    --ink:#2A2140;
+    --ink-soft:#6B5E85;
+    --sun:#FFC65C;
+    --night:#150F33;
+    --lilac:#C9B4FF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:linear-gradient(180deg,#FFF7EE 0%,#FFEFD8 55%,#E8DFFF 100%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif;
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;min-height:100%;
+  }
+  main{width:100%;max-width:560px;text-align:center}
+  h1{font-size:clamp(26px,6vw,38px);margin:8px 0 4px;letter-spacing:-.02em}
+  p.sub{margin:0 0 28px;color:var(--ink-soft);font-size:clamp(15px,3.6vw,18px)}
+  a.card{
+    display:block;text-decoration:none;color:inherit;
+    border-radius:26px;padding:26px 24px;margin:16px 0;
+    box-shadow:0 10px 24px rgba(42,33,64,.12);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  a.card:active{transform:scale(.975);box-shadow:0 4px 12px rgba(42,33,64,.16)}
+  .morning{background:linear-gradient(135deg,#FFE3A8 0%,#FFC65C 100%)}
+  .afternoon{background:linear-gradient(135deg,#3B2E6B 0%,#150F33 100%);color:#F4EEFF}
+  .emoji{font-size:44px;line-height:1;display:block;margin-bottom:10px}
+  .title{font-size:clamp(20px,4.6vw,24px);font-weight:800;letter-spacing:-.01em}
+  .desc{margin-top:6px;font-size:clamp(14px,3.3vw,16px);opacity:.78}
+  footer{margin-top:30px;font-size:13px;color:var(--ink-soft);line-height:1.7}
+  footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <h1>규원이 루틴 놀이터</h1>
+  <p class="sub">하고 싶은 시간을 골라 눌러요 🌱</p>
+
+  <a class="card morning" href="morning.html">
+    <span class="emoji">🐣</span>
+    <span class="title">아침 루틴 · 알 키우기</span>
+    <div class="desc">아침 준비를 하나씩 끝내고 알을 키워요</div>
+  </a>
+
+  <a class="card afternoon" href="afternoon.html">
+    <span class="emoji">🌙</span>
+    <span class="title">오후 루틴 · 별빛 정원</span>
+    <div class="desc">오후 할 일을 해내며 별빛 정원을 채워요</div>
+  </a>
+
+  <footer>
+    아이패드·아이폰 <b>사파리</b>에서 열고<br>
+    공유 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 쓸 수 있어요.
+  </footer>
+</main>
+</body>
+</html>
