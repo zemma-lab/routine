@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="문장 사다리">
+<title>규원이 문장 사다리 · 사이트워드 + 패밀리 워드</title>
+<style>
+  :root{
+    --cream:#FFF7EE;
+    --paper:#FFFFFF;
+    --ink:#2A2140;
+    --ink-soft:#6B5E85;
+    --ink-faint:#9789AE;
+    --line:#E9DECB;
+    --line-2:#F1E8D9;
+    --sun:#FFC65C;
+    --green:#3E9B57;
+    --green-soft:#EAF6EC;
+    --shadow:0 10px 24px -18px rgba(42,33,64,.55);
+    --sl-mag:#B0185C;
+    --sl-blue:#2457B3;
+    --sl-sil:#8E8884;
+    --sl-row:#FFFFFF;
+    --sl-row-on:#F2F8F1;
+    --sl-brd:#DCD3C2;
+    --sl-dot:#C8C0B0;
+    --serif:ui-serif, "Iowan Old Style", Georgia, "Times New Roman", serif;
+    --sans:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Helvetica Neue", sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{ -webkit-text-size-adjust:100% }
+  body{
+    min-height:100dvh;
+    background:
+      radial-gradient(900px 420px at 50% -8%, #FFFDF6, rgba(255,253,246,0) 70%),
+      linear-gradient(180deg,#FFF7EE 0%,#FFF0DC 48%,#EFE9FF 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:calc(32px + env(safe-area-inset-bottom));
+    overflow-wrap:break-word;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:30;
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background:rgba(255,250,242,.92);
+    -webkit-backdrop-filter:saturate(180%) blur(12px);
+    backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line-2);
+  }
+  .back{
+    display:inline-flex; align-items:center; gap:6px;
+    text-decoration:none; color:var(--ink);
+    background:var(--paper); border:1.5px solid var(--line);
+    border-radius:999px; padding:9px 14px;
+    font-size:14.5px; font-weight:800; white-space:nowrap;
+    box-shadow:0 2px 0 rgba(42,33,64,.05);
+    transition:transform .1s ease;
+  }
+  .back:active{transform:scale(.96)}
+  .bar-main{min-width:0; flex:1 1 220px}
+  .bar-main h1{
+    margin:0; font-size:clamp(16px,2.1vw,20px); font-weight:900; letter-spacing:-.02em;
+    line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .bar-main p{margin:1px 0 0; font-size:12.5px; color:var(--ink-soft); font-weight:600; letter-spacing:.01em}
+  .bar-prog{display:flex; align-items:center; gap:9px; flex:0 0 auto}
+  .bar-prog .lbl{font-size:12.5px; font-weight:800; color:var(--ink-soft); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .bar-prog .bar{width:clamp(64px,12vw,140px); height:7px; border-radius:99px; background:#F0E7D8; border:1px solid var(--line-2); overflow:hidden}
+  .bar-prog .bar i{display:block; height:100%; width:0; border-radius:99px;
+    background:linear-gradient(90deg,var(--sun),#FF9E5E 55%,var(--green)); transition:width .3s ease}
+
+  /* ---------- layout ---------- */
+  main{width:100%; max-width:1180px; margin:0 auto; padding:16px clamp(14px,2.4vw,28px) 0}
+
+  .hero{
+    background:linear-gradient(160deg,#FFFFFF 0%,#FFFBF2 60%,#F6F0FF 100%);
+    border:1.5px solid var(--line); border-radius:22px;
+    padding:16px 18px; margin:2px 0 14px; box-shadow:var(--shadow);
+  }
+  .hero h2{
+    margin:0 0 6px; font-family:var(--serif); font-size:clamp(19px,2.5vw,24px);
+    letter-spacing:-.01em; font-weight:800;
+  }
+  .hero p{margin:0; font-size:clamp(13.5px,1.6vw,15px); color:var(--ink-soft); line-height:1.7}
+  .legend{display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line-2)}
+  .legend span{display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:700; color:var(--ink-soft)}
+  .sw{width:15px; height:15px; border-radius:5px; flex:none; display:inline-block}
+  .sw.mag{background:var(--sl-mag)}
+  .sw.blue{background:var(--sl-blue)}
+  .sw.sil{background:#E3DDD6; border:1px solid #CFC7BC}
+
+  /* ---------- filters ---------- */
+  .filters{
+    display:flex; gap:8px; overflow-x:auto; padding:2px 2px 12px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .filters::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none; border:1.5px solid var(--line); background:var(--paper); color:var(--ink-soft);
+    border-radius:999px; padding:9px 15px; font-family:var(--sans);
+    font-size:14px; font-weight:800; white-space:nowrap; cursor:pointer;
+    box-shadow:0 2px 0 rgba(42,33,64,.04); transition:transform .1s ease;
+  }
+  .chip:active{transform:scale(.97)}
+  .chip .n{font-weight:700; font-size:12px; color:var(--ink-faint); margin-left:5px}
+  .chip.on{background:#FFE9B8; border-color:#F0C878; color:#5A4123}
+  .chip.on .n{color:#8A6A38}
+
+  /* ---------- set cards ---------- */
+  #sl-list{display:grid; grid-template-columns:1fr; gap:14px; align-items:start}
+  @media (min-width:900px){
+    #sl-list{grid-template-columns:1fr 1fr; gap:16px}
+  }
+  .sl-set{
+    background:var(--paper); border:1.5px solid var(--line); border-radius:20px;
+    padding:15px 15px 17px; box-shadow:var(--shadow); break-inside:avoid;
+  }
+  .sl-top{display:flex; align-items:flex-start; gap:10px}
+  .sl-cat{
+    font-size:11.5px; font-weight:900; letter-spacing:.02em; color:var(--ink-faint);
+    margin-bottom:2px;
+  }
+  .sl-set.mag .sl-cat{color:var(--sl-mag)}
+  .sl-set.team .sl-cat{color:var(--sl-blue)}
+  .sl-title{
+    margin:0; font-family:var(--serif); font-size:clamp(21px,2.7vw,26px);
+    font-weight:800; line-height:1.25; letter-spacing:-.01em;
+  }
+  .sl-words{
+    display:block; margin-top:3px; font-family:var(--sans);
+    font-size:13px; font-weight:700; color:var(--ink-faint); letter-spacing:.005em;
+  }
+  .sl-side{margin-left:auto; flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:7px}
+  .sl-count{
+    font-size:13px; font-weight:800; color:var(--ink-soft);
+    font-variant-numeric:tabular-nums; white-space:nowrap;
+  }
+  .sl-count.full{color:var(--green)}
+  .sl-reset{
+    appearance:none; border:1.5px solid var(--line); background:transparent; color:var(--ink-faint);
+    border-radius:999px; padding:0 12px; min-height:34px; font-family:var(--sans);
+    font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;
+  }
+  .sl-reset:active{transform:scale(.97)}
+  .sl-reset.arm{border-color:#E3A24A; color:#8A5A12; background:#FFF1D6}
+
+  .sl-sights{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:11px 0 2px}
+  .sl-sights .lb{font-size:10.5px; font-weight:900; letter-spacing:.04em; color:var(--ink-faint); margin-right:2px}
+  .sl-sw{
+    font-size:12px; font-weight:700; color:var(--ink-soft);
+    background:#FBF6EC; border:1px solid var(--line-2); border-radius:999px;
+    padding:2px 8px; line-height:1.5;
+  }
+
+  .sl-ladder{margin-top:14px}
+  .sl-lhead{display:flex; align-items:center; gap:9px; margin-bottom:8px}
+  .sl-lname{font-size:13px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft)}
+  .sl-set.mag .sl-lname{color:var(--sl-mag)}
+  .sl-set.team .sl-lname{color:var(--sl-blue)}
+  .sl-listen{
+    appearance:none; border:1.5px solid var(--line); background:#FFFCF5; color:var(--ink-soft);
+    border-radius:999px; padding:0 11px; min-height:32px; font-family:var(--sans);
+    font-size:12px; font-weight:800; cursor:pointer; line-height:1; white-space:nowrap;
+  }
+  .sl-listen:active{transform:scale(.97)}
+  .sl-listen.playing{background:#EAF6EC; border-color:#B7DFC0; color:var(--green)}
+  .sl-ln{margin-left:auto; font-size:12px; font-weight:800; color:var(--ink-faint); font-variant-numeric:tabular-nums}
+
+  .sl-rows{display:flex; flex-direction:column; align-items:flex-start; gap:8px}
+  .sl-row{
+    appearance:none; display:flex; align-items:center; justify-content:space-between; gap:16px;
+    width:auto; max-width:100%; min-height:54px; padding:10px 13px 10px 16px;
+    background:var(--sl-row); border:1.6px solid var(--sl-brd); border-radius:14px;
+    color:var(--ink); font-family:var(--sans); font-weight:700;
+    font-size:clamp(17px,1.15vw + 9px,23px); line-height:1.35; letter-spacing:.004em;
+    text-align:left; cursor:pointer;
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
+  }
+  .sl-row:active{transform:scale(.985)}
+  .sl-row.on{background:var(--sl-row-on); border-color:#B9DCC0}
+  .sl-tx{min-width:0; overflow-wrap:break-word}
+  .sl-hl{font-weight:900; color:var(--sl-mag)}
+  .sl-set.team .sl-hl{color:var(--sl-blue)}
+  .sl-sil{font-style:normal; color:var(--sl-sil)}
+  .sl-dot{
+    flex:none; width:28px; height:28px; border-radius:50%; border:1.6px solid var(--sl-dot);
+    display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900;
+    color:transparent; line-height:1;
+    transition:background .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .sl-row.on .sl-dot{background:var(--green); border-color:var(--green); color:#fff}
+
+  .sl-set.done{border-color:#C9E3CD; background:linear-gradient(180deg,#FFFFFF 0%,#F7FCF7 100%)}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin:24px auto 0; max-width:1180px; padding:18px 20px 10px;
+    border-top:1px solid var(--line-2); color:var(--ink-faint);
+    font-size:13px; line-height:1.8;
+  }
+  footer b{color:var(--ink-soft); font-weight:800}
+  footer a{color:var(--sl-blue); text-decoration:none; font-weight:700}
+
+  @media (max-height:560px) and (orientation:landscape){
+    .hero{padding:12px 16px}
+    .sl-row{min-height:48px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="back" href="index.html">← 루틴 홈으로</a>
+  <div class="bar-main">
+    <h1>🔤 규원이 문장 사다리</h1>
+    <p>사이트워드 + 패밀리 워드 · 13세트 104문장</p>
+  </div>
+  <div class="bar-prog">
+    <span class="lbl" id="bar-lbl">0 / 104</span>
+    <div class="bar"><i id="bar-fill"></i></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>한 단어에서 네 걸음이면 문장이 돼요</h2>
+    <p>Ladder 1을 위에서 아래로 소리 내어 읽고, 다 읽은 줄은 오른쪽 ○를 눌러 체크해요. 한 세트에 8문장, 하루 한 세트면 충분해요.</p>
+    <div class="legend">
+      <span><i class="sw mag"></i>패밀리 워드 · 매직 e 모음</span>
+      <span><i class="sw blue"></i>모음 짝꿍 (oa · ow · ee · ea)</span>
+      <span><i class="sw sil"></i>소리 내지 않는 e</span>
+    </div>
+  </section>
+
+  <nav class="filters" id="sl-filters" aria-label="패턴 분류"></nav>
+
+  <div id="sl-list"></div>
+
+  <footer>
+    체크는 이 기기에 저장돼요. 세트를 다시 읽고 싶으면 <b>초기화</b>를 두 번 누르면 돼요.<br>
+    아이패드 <b>사파리</b>에서 공유 버튼 → <b>홈 화면에 추가</b>를 누르면 앱처럼 열려요 · <a href="index.html">루틴 홈으로</a>
+  </footer>
+</main>
+
+<script>
+/* ---------- 안전한 저장소 (Safari 사생활 보호 모드 대비) ---------- */
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.prototype.slice.call(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 문장 사다리 데이터 (규원이 성장 연구소와 동일 13세트 · 104문장) ---------- */
+/* [ ] = 포인트 컬러 강조 (패밀리 워드 · 매직 e 모음 · 모음 짝꿍), { } = 묵음 e (회색) */
+const SL_SETS = [
+  {id:'at', cat:'short', catKo:'단모음 패밀리 워드', pat:'-at', words:'cat · hat · mat',
+   sw:['a','I','see','on','my','red','is','the','in'],
+   ladders:[
+     ['C[at].', 'A f[at] c[at].', 'A f[at] c[at] on a m[at].', 'I see a f[at] c[at] on a m[at].'],
+     ['H[at].', 'My red h[at].', 'My red h[at] is on the m[at].', 'The c[at] is in my red h[at].']
+   ]},
+  {id:'an', cat:'short', catKo:'단모음 패밀리 워드', pat:'-an', words:'man · can · van',
+   sw:['a','red','in','the','I','see','big','and','can'],
+   ladders:[
+     ['C[an].', 'A red c[an].', 'A red c[an] in the v[an].', 'I see a red c[an] in the v[an].'],
+     ['V[an].', 'A big v[an].', 'A big v[an] and a m[an].', 'The m[an] can fix the big v[an].']
+   ]},
+  {id:'ap', cat:'short', catKo:'단모음 패밀리 워드', pat:'-ap', words:'map · cap · nap',
+   sw:['a','new','and','red','I','see','little','on','my','the','can'],
+   ladders:[
+     ['M[ap].', 'A new m[ap].', 'A new m[ap] and a red c[ap].', 'I see a new m[ap] and a red c[ap].'],
+     ['N[ap].', 'A little n[ap].', 'A little n[ap] on my l[ap].', 'The cat can n[ap] on my l[ap].']
+   ]},
+  {id:'ig', cat:'short', catKo:'단모음 패밀리 워드', pat:'-ig', words:'pig · big · wig',
+   sw:['a','in','I','see','the','is','on','can','big'],
+   ladders:[
+     ['P[ig].', 'A b[ig] p[ig].', 'A b[ig] p[ig] in a w[ig].', 'I see a b[ig] p[ig] in a w[ig].'],
+     ['W[ig].', 'A b[ig] w[ig].', 'The b[ig] w[ig] is on the p[ig].', 'The p[ig] in the b[ig] w[ig] can d[ig].']
+   ]},
+  {id:'in', cat:'short', catKo:'단모음 패밀리 워드', pat:'-in', words:'pin · win · bin',
+   sw:['a','red','in','the','I','see','can','we','big'],
+   ladders:[
+     ['P[in].', 'A red p[in].', 'A red p[in] in the b[in].', 'I see a red p[in] in the b[in].'],
+     ['W[in].', 'We can w[in].', 'We can w[in] a big t[in].', 'We can w[in] the t[in] in the b[in].']
+   ]},
+  {id:'ot', cat:'short', catKo:'단모음 패밀리 워드', pat:'-ot', words:'pot · hot · dot',
+   sw:['a','and','the','is','on','red','I','see'],
+   ladders:[
+     ['P[ot].', 'A h[ot] p[ot].', 'A h[ot] p[ot] and a d[ot].', 'The d[ot] is on the h[ot] p[ot].'],
+     ['D[ot].', 'A red d[ot].', 'A red d[ot] on the p[ot].', 'I see a red d[ot] on the h[ot] p[ot].']
+   ]},
+  {id:'ug', cat:'short', catKo:'단모음 패밀리 워드', pat:'-ug', words:'bug · hug · mug',
+   sw:['a','little','in','I','see','big','for','can'],
+   ladders:[
+     ['B[ug].', 'A little b[ug].', 'A little b[ug] in a m[ug].', 'I see a little b[ug] in a m[ug].'],
+     ['H[ug].', 'A big h[ug].', 'A big h[ug] for Mom.', 'I can give Mom a big h[ug].']
+   ]},
+  {id:'ed', cat:'short', catKo:'단모음 패밀리 워드', pat:'-ed', words:'bed · red · sled',
+   sw:['a','red','and','I','see','my','new','is','by','the'],
+   ladders:[
+     ['B[ed].', 'A r[ed] b[ed].', 'A r[ed] b[ed] and a sl[ed].', 'I see a r[ed] b[ed] and a sl[ed].'],
+     ['Sl[ed].', 'My new sl[ed].', 'My new sl[ed] is by the b[ed].', 'I see a r[ed] sl[ed] by my b[ed].']
+   ]},
+  {id:'ake', cat:'magic', catKo:'Magic E · 모음 a', pat:'-ake', words:'cake · make · lake',
+   sw:['a','big','can','with','me','blue','we','go','to','the'],
+   ladders:[
+     ['C[a]k{e}.', 'A big c[a]k{e}.', 'Mom can m[a]k{e} a big c[a]k{e}.', 'Mom can m[a]k{e} a big c[a]k{e} with me.'],
+     ['L[a]k{e}.', 'A blue l[a]k{e}.', 'We go to the blue l[a]k{e}.', 'We can t[a]k{e} a c[a]k{e} to the l[a]k{e}.']
+   ]},
+  {id:'ine', cat:'magic', catKo:'Magic E · 모음 i', pat:'-ine', words:'nine · pine · line',
+   sw:['a','in','I','see','by','the'],
+   ladders:[
+     ['L[i]n{e}.', 'A long l[i]n{e}.', 'N[i]n{e} pigs in a l[i]n{e}.', 'I see n[i]n{e} pigs in a l[i]n{e}.'],
+     ['P[i]n{e}.', 'A tall p[i]n{e}.', 'A tall p[i]n{e} by the l[a]k{e}.', 'I see a tall p[i]n{e} by the l[a]k{e}.']
+   ]},
+  {id:'u_e', cat:'magic', catKo:'Magic E · 모음 u', pat:'u_e', words:'mule · tune · cute',
+   sw:['a','I','see','can'],
+   ladders:[
+     ['M[u]l{e}.', 'A m[u]l{e}.', 'A h[u]g{e} m[u]l{e}.', 'I see a h[u]g{e} m[u]l{e}.'],
+     ['T[u]n{e}.', 'A t[u]n{e}.', 'A c[u]t{e} t[u]n{e}.', 'J[u]n{e} can hum a c[u]t{e} t[u]n{e}.']
+   ]},
+  {id:'oa', cat:'team', catKo:'모음 짝꿍 · Vowel Teams', pat:'oa · ow', words:'boat · goat · snow · window',
+   sw:['a','red','on','I','see','the','white'],
+   ladders:[
+     ['B[oa]t.', 'A red b[oa]t.', 'A g[oa]t on a red b[oa]t.', 'I see a g[oa]t on a red b[oa]t.'],
+     ['Sn[ow].', 'White sn[ow].', 'White sn[ow] on the wind[ow].', 'I see white sn[ow] on the wind[ow].']
+   ]},
+  {id:'ee', cat:'team', catKo:'모음 짝꿍 · Vowel Teams', pat:'ee · ea', words:'bee · tree · read',
+   sw:['a','in','I','see','the','like','to','with'],
+   ladders:[
+     ['B[ee].', 'A b[ee].', 'A b[ee] in a gr[ee]n tr[ee].', 'I see a b[ee] in the gr[ee]n tr[ee].'],
+     ['R[ea]d.', 'I r[ea]d.', 'I r[ea]d to Mom.', 'I like to r[ea]d a book with Mom.']
+   ]}
+];
+
+const SL_FLAG = 'sl:';
+const SPEECH_OK = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance !== 'undefined');
+const SL_TOTAL = SL_SETS.reduce((n, s) => n + s.ladders.length * s.ladders[0].length, 0);
+
+function slKey(setId, li, si){ return SL_FLAG + setId + ':' + li + ':' + si; }
+function slChecked(k){ return LS.get(k, '') === '1'; }
+function slFmt(s){
+  return esc(s)
+    .replace(/\[([^\]]+)\]/g, '<b class="sl-hl">$1</b>')
+    .replace(/\{([^}]+)\}/g, '<i class="sl-sil">$1</i>');
+}
+
+let slCat = LS.get('ladder:cat', 'all');
+if (['all','short','magic','team'].indexOf(slCat) < 0) slCat = 'all';
+
+/* ---------- 필터 ---------- */
+function renderFilters(){
+  const cats = [['all','전체'],['short','단모음 패밀리'],['magic','매직 e'],['team','모음 짝꿍']];
+  $('#sl-filters').innerHTML = cats.map(c => {
+    const n = c[0] === 'all' ? SL_SETS.length : SL_SETS.filter(s => s.cat === c[0]).length;
+    return '<button type="button" class="chip' + (slCat === c[0] ? ' on' : '') + '" data-slcat="' + c[0] + '">' +
+      c[1] + '<span class="n">' + n + '</span></button>';
+  }).join('');
+}
+
+/* ---------- 카드 목록 ---------- */
+function ladderBlock(s, lines, li){
+  const rows = lines.map((ln, si) => {
+    const key = slKey(s.id, li, si);
+    const on = slChecked(key);
+    return '<button type="button" class="sl-row' + (on ? ' on' : '') + '" data-sl="' + key + '" aria-pressed="' + on + '">' +
+      '<span class="sl-tx">' + slFmt(ln) + '</span>' +
+      '<span class="sl-dot" aria-hidden="true">✓</span></button>';
+  }).join('');
+  return '<div class="sl-ladder">' +
+    '<div class="sl-lhead">' +
+      '<span class="sl-lname">Ladder ' + (li + 1) + '</span>' +
+      (SPEECH_OK ? '<button type="button" class="sl-listen" data-speak="' + s.id + ':' + li + '" aria-label="Ladder ' + (li + 1) + ' 듣기">▶ 듣기</button>' : '') +
+      '<span class="sl-ln" data-ln="' + s.id + ':' + li + '"></span>' +
+    '</div>' +
+    '<div class="sl-rows">' + rows + '</div>' +
+  '</div>';
+}
+
+function renderList(){
+  const sets = SL_SETS.filter(s => slCat === 'all' || s.cat === slCat);
+  $('#sl-list').innerHTML = sets.map(s => {
+    const cls = s.cat === 'team' ? 'team' : 'mag';
+    return '<article class="sl-set ' + cls + '" data-set="' + s.id + '">' +
+      '<div class="sl-top">' +
+        '<div>' +
+          '<div class="sl-cat">' + esc(s.catKo) + '</div>' +
+          '<h2 class="sl-title">' + esc(s.pat) + '</h2>' +
+          '<span class="sl-words">' + esc(s.words) + '</span>' +
+        '</div>' +
+        '<div class="sl-side">' +
+          '<span class="sl-count" data-count="' + s.id + '"></span>' +
+          '<button type="button" class="sl-reset" data-sl-reset="' + s.id + '">초기화</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sl-sights"><span class="lb">쓰인 사이트워드</span>' +
+        s.sw.map(w => '<span class="sl-sw">' + esc(w) + '</span>').join('') +
+      '</div>' +
+      s.ladders.map((lines, li) => ladderBlock(s, lines, li)).join('') +
+    '</article>';
+  }).join('');
+  updateCounts();
+}
+
+/* ---------- 진행 상황 ---------- */
+function updateCounts(){
+  let totalDone = 0;
+  SL_SETS.forEach(s => {
+    const all = s.ladders.length * s.ladders[0].length;
+    let d = 0;
+    s.ladders.forEach((lines, li) => {
+      let ld = 0;
+      lines.forEach((ln, si) => { if (slChecked(slKey(s.id, li, si))) ld++; });
+      d += ld;
+      const el = $('[data-ln="' + s.id + ':' + li + '"]');
+      if (el) el.textContent = ld + ' / ' + lines.length;
+    });
+    totalDone += d;
+    const ce = $('[data-count="' + s.id + '"]');
+    if (ce){
+      ce.textContent = d + ' / ' + all;
+      ce.classList.toggle('full', d === all);
+    }
+    const card = $('[data-set="' + s.id + '"]');
+    if (card) card.classList.toggle('done', d === all);
+  });
+  $('#bar-lbl').textContent = totalDone + ' / ' + SL_TOTAL;
+  $('#bar-fill').style.width = Math.round(totalDone / SL_TOTAL * 100) + '%';
+}
+
+/* ---------- 듣기 (Web Speech API · en-US) ---------- */
+let speakKey = null;
+function markSpeaking(){
+  $$('[data-speak]').forEach(b => {
+    const on = (b.dataset.speak === speakKey);
+    b.classList.toggle('playing', on);
+    b.textContent = on ? '■ 멈춤' : '▶ 듣기';
+  });
+}
+function stopSpeak(){
+  try{ speechSynthesis.cancel(); }catch(e){}
+  speakKey = null;
+  markSpeaking();
+}
+function speakLadder(s, li, key){
+  const lines = s.ladders[li];
+  if (!lines) return;
+  stopSpeak();
+  speakKey = key;
+  markSpeaking();
+  try{
+    lines.forEach((ln, i) => {
+      const u = new SpeechSynthesisUtterance(ln.replace(/[\[\]{}]/g, ''));
+      u.lang = 'en-US';
+      u.rate = 0.8;
+      u.pitch = 1.05;
+      if (i === lines.length - 1){
+        u.onend = () => { if (speakKey === key){ speakKey = null; markSpeaking(); } };
+      }
+      speechSynthesis.speak(u);
+    });
+  }catch(err){
+    speakKey = null;
+    markSpeaking();
+  }
+}
+
+/* ---------- 초기화 (두 번 누르기) ---------- */
+let resetArm = null, resetTimer = null;
+function disarmReset(){
+  resetArm = null;
+  if (resetTimer){ clearTimeout(resetTimer); resetTimer = null; }
+  $$('.sl-reset.arm').forEach(x => { x.classList.remove('arm'); x.textContent = '초기화'; });
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click', e => {
+  const row = e.target.closest('[data-sl]');
+  if (row){
+    const key = row.dataset.sl;
+    const on = !slChecked(key);
+    if (on) LS.set(key, '1'); else LS.del(key);
+    row.classList.toggle('on', on);
+    row.setAttribute('aria-pressed', String(on));
+    updateCounts();
+    return;
+  }
+
+  const rb = e.target.closest('[data-sl-reset]');
+  if (rb){
+    const id = rb.dataset.slReset;
+    if (resetArm === id){
+      const s = SL_SETS.filter(x => x.id === id)[0];
+      if (s) s.ladders.forEach((lines, li) => lines.forEach((ln, si) => LS.del(slKey(id, li, si))));
+      $$('.sl-row[data-sl^="' + SL_FLAG + id + ':"]').forEach(r => {
+        r.classList.remove('on');
+        r.setAttribute('aria-pressed', 'false');
+      });
+      disarmReset();
+      updateCounts();
+    } else {
+      disarmReset();
+      resetArm = id;
+      rb.classList.add('arm');
+      rb.textContent = '정말 초기화?';
+      resetTimer = setTimeout(disarmReset, 2600);
+    }
+    return;
+  }
+
+  const sp = e.target.closest('[data-speak]');
+  if (sp && SPEECH_OK){
+    const key = sp.dataset.speak;
+    if (speakKey === key){ stopSpeak(); return; }
+    const parts = key.split(':');
+    const s = SL_SETS.filter(x => x.id === parts[0])[0];
+    if (s) speakLadder(s, Number(parts[1]), key);
+    return;
+  }
+});
+
+$('#sl-filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-slcat]');
+  if (!b) return;
+  slCat = b.dataset.slcat;
+  LS.set('ladder:cat', slCat);
+  renderFilters();
+  renderList();
+});
+
+/* 페이지를 떠나면 듣기 정지 */
+document.addEventListener('visibilitychange', () => { if (document.hidden && speakKey) stopSpeak(); });
+
+renderFilters();
+renderList();
+</script>
+</body>
+</html>
